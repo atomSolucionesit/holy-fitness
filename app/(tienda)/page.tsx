@@ -3,20 +3,20 @@ import { catalog } from "@/lib/providers";
 import { Hero } from "@/components/home/Hero";
 import { Carousel } from "@/components/home/Carousel";
 import { ProductCard } from "@/components/product/ProductCard";
-import { SectionTitle, Button, Img } from "@/components/ui";
+import { SectionTitle, Button } from "@/components/ui";
 import { NewsletterForm } from "@/components/home/NewsletterForm";
 import { NEWSLETTER_ENABLED } from "@/lib/domain/rules";
 
 export const revalidate = 300;
 
 export default async function Home() {
-  const [categories, novedades, popular] = await Promise.all([
-    catalog.listCategories().catch(() => []),
+  const [novedades, popular] = await Promise.all([
     catalog.listProducts({ featured: true, sort: "novedades", limit: 12 }),
     catalog.listProducts({ sort: "mas-vendidos", limit: 8 }),
   ]);
 
-  const sortedCategories = [...categories].sort((a, b) => a.name.localeCompare(b.name));
+  // "Lo más buscado": no hay tracking de búsquedas, usamos los más vendidos como referencia.
+  const masBuscados = popular.items.slice(0, 3);
 
   return (
     <>
@@ -26,7 +26,7 @@ export default async function Home() {
         sub="Diseñada en Argentina para acompañarte en cada entrenamiento."
         image="/img/hero-mujer.jpg"
         position="68% 50%"
-        cta1={["Explorar tienda", "/explorar"]}
+        cta1={["Ver todos los productos", "/explorar"]}
       />
 
       {novedades.items.length > 0 && (
@@ -40,36 +40,33 @@ export default async function Home() {
         </section>
       )}
 
-      {sortedCategories.length > 0 && (
+      <section className="mx-auto mt-12 max-w-[1600px] px-4 lg:px-8">
+        <Link
+          href="/explorar"
+          className="group flex flex-col items-start justify-between gap-4 bg-ink px-6 py-8 text-white sm:flex-row sm:items-center lg:px-10"
+        >
+          <div>
+            <p className="display text-3xl lg:text-4xl">Toda la tienda</p>
+            <p className="mt-1 text-sm text-white/70">
+              Filtrá por talle, color y categoría
+            </p>
+          </div>
+          <span className="label inline-flex h-12 items-center gap-2 border border-white px-6 transition-colors group-hover:bg-white group-hover:text-ink">
+            Ver todos los productos →
+          </span>
+        </Link>
+      </section>
+
+      {masBuscados.length > 0 && (
         <section className="mx-auto mt-20 max-w-[1600px] px-4 lg:px-8">
-          <SectionTitle href="/explorar">Categorías</SectionTitle>
-          <Carousel>
-            {sortedCategories.map((c) => (
-              <Link
-                key={c.slug}
-                href={`/explorar?categoria=${encodeURIComponent(c.slug)}`}
-                className="group relative flex aspect-[3/4] items-center justify-center overflow-hidden border border-line bg-surface"
-              >
-                {c.image ? (
-                  <>
-                    <Img
-                      src={c.image}
-                      alt={c.name}
-                      fallbackLabel={c.name}
-                      className="transition-transform duration-500 group-hover:scale-105"
-                      sizes="(min-width:1024px) 25vw, 50vw"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                    <div className="absolute inset-x-0 bottom-0 p-4 text-white">
-                      <p className="display text-2xl">{c.name}</p>
-                    </div>
-                  </>
-                ) : (
-                  <p className="display px-4 text-center text-2xl text-ink">{c.name}</p>
-                )}
-              </Link>
+          <SectionTitle href="/explorar?orden=mas-vendidos">Lo más buscado</SectionTitle>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+            {masBuscados.map((p, i) => (
+              <div key={p.id} className={i === 2 ? "hidden md:block" : undefined}>
+                <ProductCard p={p} />
+              </div>
             ))}
-          </Carousel>
+          </div>
         </section>
       )}
 
@@ -119,7 +116,7 @@ export default async function Home() {
         </p>
         <div className="mt-6">
           <Button href="/explorar" variant="outline">
-            Explorar tienda
+            Ver todos los productos
           </Button>
         </div>
       </section>

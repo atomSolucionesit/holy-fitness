@@ -77,6 +77,18 @@ export function Header({
           <Logo className="h-14 lg:h-[68px]" />
         </Link>
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Principal">
+          <Link
+            href="/explorar"
+            className="label px-3 py-5 font-semibold hover:underline underline-offset-8"
+          >
+            Ver todo
+          </Link>
+          <Link
+            href="/explorar?orden=novedades"
+            className="label px-3 py-5 hover:underline underline-offset-8"
+          >
+            Novedades
+          </Link>
           <button
             type="button"
             aria-expanded={open}
@@ -119,6 +131,40 @@ export function Header({
         </div>
       </div>
 
+      {/* Accesos rápidos en mobile: siempre visibles, sin abrir el menú */}
+      <nav
+        aria-label="Accesos rápidos"
+        className="flex gap-2 overflow-x-auto border-t border-line px-4 py-2 [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden"
+      >
+        <Link
+          href="/explorar"
+          className="label shrink-0 rounded-full bg-ink px-4 py-2 text-xs text-white"
+        >
+          Ver todo
+        </Link>
+        <Link
+          href="/explorar?orden=novedades"
+          className="label shrink-0 rounded-full border border-line px-4 py-2 text-xs"
+        >
+          Novedades
+        </Link>
+        <Link
+          href="/explorar?orden=mas-vendidos"
+          className="label shrink-0 rounded-full border border-line px-4 py-2 text-xs"
+        >
+          Más vendidos
+        </Link>
+        {nexusCategories.map((c) => (
+          <Link
+            key={c.slug}
+            href={`/explorar?categoria=${encodeURIComponent(c.slug)}`}
+            className="label shrink-0 rounded-full border border-line px-4 py-2 text-xs"
+          >
+            {c.name}
+          </Link>
+        ))}
+      </nav>
+
       {open && (
         <div className="absolute inset-x-0 top-full hidden border-b border-line bg-white lg:block shadow-sm">
           <div className="mx-auto grid max-w-[1600px] grid-cols-[1fr_320px] gap-10 px-8 py-8">
@@ -128,9 +174,9 @@ export function Header({
                 <Link
                   href="/explorar"
                   onClick={() => setOpen(false)}
-                  className="label text-xs underline underline-offset-4"
+                  className="label inline-flex items-center gap-2 bg-ink px-4 py-2 text-xs text-white transition-opacity hover:opacity-80"
                 >
-                  Ver todo el catálogo
+                  Ver todos los productos →
                 </Link>
               </div>
               {nexusCategories.length === 0 ? (
@@ -190,9 +236,9 @@ export function Header({
             <Link
               href="/explorar"
               onClick={() => setMenu(false)}
-              className="display block py-2 text-2xl underline underline-offset-4"
+              className="label flex h-12 items-center justify-center bg-ink text-white"
             >
-              Ver todo
+              Ver todos los productos
             </Link>
             <p className="label mt-4 mb-3 text-muted">Categorías</p>
             <ul className="space-y-2.5">
